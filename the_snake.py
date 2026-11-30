@@ -1,4 +1,4 @@
-from random import randint
+from random import choice
 
 import pygame
 
@@ -28,6 +28,13 @@ SNAKE_COLOR = (0, 255, 0)
 
 # Скорость движения змейки:
 SPEED = 20
+
+# Множество всех клеток игрового поля:
+ALL_CELLS = {
+    (x * GRID_SIZE, y * GRID_SIZE)
+    for x in range(GRID_WIDTH)
+    for y in range(GRID_HEIGHT)
+}
 
 # Настройка игрового окна:
 screen = pygame.display.set_mode((SCREEN_WIDTH, SCREEN_HEIGHT), 0, 32)
@@ -62,12 +69,9 @@ class Apple(GameObject):
     def randomize_position(self, occupied=None):
         """Устанавливает случайную позицию, не занятую змейкой."""
         occupied = set(occupied or ())
-        while True:
-            x = randint(0, GRID_WIDTH - 1) * GRID_SIZE
-            y = randint(0, GRID_HEIGHT - 1) * GRID_SIZE
-            if (x, y) not in occupied:
-                self.position = (x, y)
-                return
+        free_cells = tuple(ALL_CELLS - occupied)
+        if free_cells:
+            self.position = choice(free_cells)
 
     def draw(self):
         """Отрисовывает яблоко."""
